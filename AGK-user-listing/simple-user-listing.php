@@ -4,7 +4,7 @@ Plugin Name: AGK User Listing
 Plugin URI: http://www.kathyisawesome.com/489/simple-user-listing/
 Description: Create a simple shortcode to list our WordPress users.
 Author: Marco van Rijn
-Version: 1.0
+Version: 1.10
 Author URI: http://het-agk.nl
 License: GPL2
 Text Domain: AGK-user-listing
@@ -248,7 +248,7 @@ if ( ! class_exists( 'Simple_User_Listing' ) ) {
 			// the user listing loop
 			if ( ! empty( $users ) )	 {
 				$i = 0;
-				echo '<script src="/agk/wp-content/plugins/AGK-user-listing/sorttable.js"></script>';
+				echo '<script src="' . esc_url( plugins_url( 'sorttable.js', __FILE__ ) ) . '"></script>';
 				echo '<div class="author-block" style="overflow-x:auto;">';
 				echo '<table class="sortable">'; 
 				echo '<thead>';
