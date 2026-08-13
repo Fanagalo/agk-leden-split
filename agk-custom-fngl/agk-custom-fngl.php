@@ -7,7 +7,7 @@
  * Author URI:      https://fanagalo.nl
  * Text Domain:     agk-custom-fngl
  * Domain Path:     /languages
- * Version:         1.40
+ * Version:         1.41
  *
  * @package         Agk_Custom_Fngl
  */
@@ -167,33 +167,6 @@ add_filter('get_the_excerpt', 'wpse_custom_wp_trim_excerpt');
 function wpse_custom_excerpts($limit)
 {
     return wp_trim_words(get_the_excerpt(), $limit, '&nbsp;&hellip; [<a href="' . esc_url(get_permalink()) . '">' . __('lees&nbsp;verder', 'wpse') . '</a>]');
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
- * 10. categories for 'leden' not displayed when not logged in
- * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-function exclude_category($query)
-{
-    if (!is_user_logged_in()) {
-        //   $query->set( 'cat', '-215,-214,-203,-201,-200,-274,-1' );
-        $query->set('category__not_in', '1,200,201,203,214,215,274');
-    }
-}
-add_action('pre_get_posts', 'exclude_category');
-
-/* - - - - - - - - - - - - - - - - - - - - 
- * 11. Redirect archives calls to homepage
- * - - - - - - - - - - - - - - - - - - - - */
-
-function meks_remove_wp_archives()
-{
-    if (!is_user_logged_in()) {
-        //If we are on tag or date or author archive
-        if (is_category() || is_tag() || is_date() || is_author()) {
-            wp_redirect('https://www.het-agk.nl/');
-        }
-    }
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - 
