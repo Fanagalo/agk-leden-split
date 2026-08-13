@@ -24,6 +24,10 @@ This plugin is a collection of several behaviours in many functions:
 
 ## Change log
 
+### 1.40
+
+- functionality change due to separated sites
+
 ### 1.33
 
 - section 10 code change for combination with recent posts-shortcode
