@@ -7,10 +7,34 @@
  * Author URI:      https://fanagalo.nl
  * Text Domain:     agk-custom-fngl
  * Domain Path:     /languages
- * Version:         1.41
+ * Version:         1.42
  *
  * @package         Agk_Custom_Fngl
  */
+
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - 
+ *   5. no notification mail for new users
+ * - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+// disable all new user notification email
+if (! function_exists('wp_new_user_notification')) :
+    function wp_new_user_notification($user_id, $deprecated = null, $notify = '')
+    {
+        return;
+    }
+endif;
+
+//uncheck the default checked checkbox to send to the user a notification (when creating a new one)
+add_action('user_new_form', 'dontchecknotify_register_form');
+function dontchecknotify_register_form()
+{
+    echo '<scr' . 'ipt>
+    jQuery(document).ready(function($) {
+        $("#send_user_notification").removeAttr("checked");
+    } );
+    </scr' . 'ipt>';
+}
 
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - 
