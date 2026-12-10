@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Plugin Name:     AGK Custom (FNGL)
- * Description:     Custom code for the AGK site
+ * Plugin Name:     AGK leden custom functionality (FNGL)
+ * Description:     Custom code for the AGK leden site
  * Author:          Marco van Rijn & Jaap Wiering
  * Author URI:      https://fanagalo.nl
- * Text Domain:     agk-custom-fngl
+ * Text Domain:     agk-leden-custom-fngl
  * Domain Path:     /languages
- * Version:         1.42
+ * Version:         1.43
  *
- * @package         Agk_Custom_Fngl
+ * @package         agk-leden-custom-fngl
  */
 
 
