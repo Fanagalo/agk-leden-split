@@ -1,0 +1,206 @@
+<?php
+
+/**
+ * Plugin Name:     AGK leden custom functionality (FNGL)
+ * Description:     Custom code for the AGK leden site
+ * Author:          Marco van Rijn & Jaap Wiering
+ * Author URI:      https://fanagalo.nl
+ * Text Domain:     agk-leden-custom-fngl
+ * Domain Path:     /languages
+ * Version:         1.43
+ *
+ * @package         agk-leden-custom-fngl
+ */
+
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - 
+ *   5. no notification mail for new users
+ * - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+// disable all new user notification email
+if (! function_exists('wp_new_user_notification')) :
+    function wp_new_user_notification($user_id, $deprecated = null, $notify = '')
+    {
+        return;
+    }
+endif;
+
+//uncheck the default checked checkbox to send to the user a notification (when creating a new one)
+add_action('user_new_form', 'dontchecknotify_register_form');
+function dontchecknotify_register_form()
+{
+    echo '<scr' . 'ipt>
+    jQuery(document).ready(function($) {
+        $("#send_user_notification").removeAttr("checked");
+    } );
+    </scr' . 'ipt>';
+}
+
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - 
+ *   7. custom fields for users
+ * - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+/* add additional field in user profile add-edit in wordpress start */
+add_action('show_user_profile', 'custom_user_fields');
+add_action('edit_user_profile', 'custom_user_fields');
+add_action("user_new_form", "custom_user_fields");
+function custom_user_fields($user)
+{
+    $lid_vanaf = get_the_author_meta('lid_vanaf', $user->ID);
+    $lid_tm = get_the_author_meta('lid_tm', $user->ID);
+    $stemsoort = get_the_author_meta('stemsoort', $user->ID);
+?>
+    <h3><?php _e("Extra gebruikers info", "blank"); ?></h3>
+    <table class="form-table">
+        <tr>
+            <th>
+                <label for="lid_vanaf"><?php _e("Lidmaatschap vanaf"); ?></label>
+            </th>
+            <td>
+                <input type="date" name="lid_vanaf" id="lid_vanaf" value="<?php echo $lid_vanaf; ?>" />
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="lid_tm"><?php _e("Lidmaatschap t/m"); ?></label>
+            </th>
+            <td>
+                <input type="date" name="lid_tm" id="lid_vanaf" value="<?php echo $lid_tm; ?>" />
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="stemsoort"><?php _e("stemsoort"); ?></label>
+            </th>
+            <td>
+                <select name="stemsoort" id="stemsoort" style="width:180px">
+                    <option value="">-Keuze stemsoort-</option>
+                    <option value="Sopraan" <?php selected('Sopraan', get_the_author_meta('stemsoort', $user->ID)); ?>>Sopraan</option>
+                    <option value="Alt" <?php selected('Alt', get_the_author_meta('stemsoort', $user->ID)); ?>>Alt</option>
+                    <option value="Tenor" <?php selected('Tenor', get_the_author_meta('stemsoort', $user->ID)); ?>>Tenor</option>
+                    <option value="Bas" <?php selected('Bas', get_the_author_meta('stemsoort', $user->ID)); ?>>Bas</option>
+                </select>
+            </td>
+        </tr>
+
+    </table>
+<?php
+}
+
+add_action('personal_options_update', 'save_custom_user_fields');
+add_action('edit_user_profile_update', 'save_custom_user_fields');
+add_action('user_register', 'save_custom_user_fields');
+
+function save_custom_user_fields($user_id)
+{
+    if (!current_user_can('edit_user', $user_id)) {
+        return false;
+    }
+    update_user_meta($user_id, 'lid_vanaf', $_POST['lid_vanaf']);
+    update_user_meta($user_id, 'lid_tm', $_POST['lid_tm']);
+    update_user_meta($user_id, 'stemsoort', $_POST['stemsoort']);
+}
+/* add additional field in user profile add-edit in wordpress End */
+
+
+/* - - - - - - - - - - - - - - - - - - - 
+ * 8. Custom behaviour for excerpt
+ * 
+ * With this function HTML will be allowed in the excerpt
+ * source: https://wordpress.stackexchange.com/questions/141125/allow-html-in-excerpt/141136#141136
+ * 
+ * - - - - - - - - - - - - - - - - - - - */
+
+function wpse_allowedtags()
+{
+    // Add custom tags to this string
+    return '<iframe><script>,<style>,<br>,<em>,<i>,<ul>,<ol>,<li>,<a>,<p>,<img>,<video>,<audio>,<h3>,<h4>';
+}
+
+if (! function_exists('wpse_custom_wp_trim_excerpt')) :
+
+    function wpse_custom_wp_trim_excerpt($wpse_excerpt)
+    {
+        $raw_excerpt = $wpse_excerpt;
+        if ('' == $wpse_excerpt) {
+
+            $wpse_excerpt = get_the_content('');
+            $wpse_excerpt = strip_shortcodes($wpse_excerpt);
+            $wpse_excerpt = apply_filters('the_content', $wpse_excerpt);
+            $wpse_excerpt = str_replace(']]>', ']]&gt;', $wpse_excerpt);
+            $wpse_excerpt = strip_tags($wpse_excerpt, wpse_allowedtags()); /*IF you need to allow just certain tags. Delete if all tags are allowed */
+
+            //Set the excerpt word count and only break after sentence is complete.
+            $excerpt_word_count = 85;
+            $excerpt_length = apply_filters('excerpt_length', $excerpt_word_count);
+            $tokens = array();
+            $excerptOutput = '';
+            $count = 0;
+
+            // Divide the string into tokens; HTML tags, or words, followed by any whitespace
+            preg_match_all('/(<[^>]+>|[^<>\s]+)\s*/u', $wpse_excerpt, $tokens);
+
+            foreach ($tokens[0] as $token) {
+
+                if ($count >= $excerpt_length && preg_match('/[\,\;\?\.\!]\s*$/uS', $token)) {
+                    // Limit reached, continue until , ; ? . or ! occur at the end
+                    $excerptOutput .= trim($token);
+                    break;
+                }
+
+                // Add words to complete sentence
+                $count++;
+
+                // Append what's left of the token
+                $excerptOutput .= $token;
+            }
+
+            $wpse_excerpt = trim(force_balance_tags($excerptOutput));
+
+            if ($count >= $excerpt_word_count) {
+                $excerpt_end = ' <a href="' . esc_url(get_permalink()) . '">' . sprintf(__('[lees verder]', 'wpse'), get_the_title()) . '</a>';
+                $excerpt_more = apply_filters('excerpt_more', ' ' . $excerpt_end);
+
+                //$pos = strrpos($wpse_excerpt, '</');
+                //if ($pos !== false)
+                // Inside last HTML tag
+                //$wpse_excerpt = substr_replace($wpse_excerpt, $excerpt_end, $pos, 0); /* Add read more next to last word */
+                //else
+                // After the content
+                $wpse_excerpt .= $excerpt_more; /*Add read more in new paragraph */
+            }
+
+            return $wpse_excerpt;
+        }
+        return apply_filters('wpse_custom_wp_trim_excerpt', $wpse_excerpt, $raw_excerpt);
+    }
+
+endif;
+
+remove_filter('get_the_excerpt', 'wp_trim_excerpt');
+add_filter('get_the_excerpt', 'wpse_custom_wp_trim_excerpt');
+
+
+/* - - - - - - - - - - - - - - - - - - - 
+ * 8a. Trim function for classic excerpts related the function above
+ * 
+ * source: https://wordpress.stackexchange.com/questions/141125/allow-html-in-excerpt/141136#141136
+ * - - - - - - - - - - - - - - - - - - - */
+
+function wpse_custom_excerpts($limit)
+{
+    return wp_trim_words(get_the_excerpt(), $limit, '&nbsp;&hellip; [<a href="' . esc_url(get_permalink()) . '">' . __('lees&nbsp;verder', 'wpse') . '</a>]');
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - 
+ * 12. Remove version from header NextGEN Gallery
+ * - - - - - - - - - - - - - - - - - - - - - - - */
+
+function global_hide_ngg_version($txt)
+{
+    return '';
+}
+add_filter('show_nextgen_version', 'global_hide_ngg_version');
+
+?>
