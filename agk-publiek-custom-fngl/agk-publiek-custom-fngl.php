@@ -1,108 +1,16 @@
 <?php
 
 /**
- * Plugin Name:     AGK leden custom functionality (FNGL)
- * Description:     Custom code for the AGK leden site
+ * Plugin Name:     AGK publiek custom functionality (FNGL)
+ * Description:     Custom code for the AGK publieke site
  * Author:          Marco van Rijn & Jaap Wiering
  * Author URI:      https://fanagalo.nl
- * Text Domain:     agk-leden-custom-fngl
+ * Text Domain:     agk-publiek-custom-fngl
  * Domain Path:     /languages
- * Version:         1.43
+ * Version:         0.90
  *
- * @package         agk-leden-custom-fngl
+ * @package         agk-publiek-custom-fngl
  */
-
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - 
- *   5. no notification mail for new users
- * - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-// disable all new user notification email
-if (! function_exists('wp_new_user_notification')) :
-    function wp_new_user_notification($user_id, $deprecated = null, $notify = '')
-    {
-        return;
-    }
-endif;
-
-//uncheck the default checked checkbox to send to the user a notification (when creating a new one)
-add_action('user_new_form', 'dontchecknotify_register_form');
-function dontchecknotify_register_form()
-{
-    echo '<scr' . 'ipt>
-    jQuery(document).ready(function($) {
-        $("#send_user_notification").removeAttr("checked");
-    } );
-    </scr' . 'ipt>';
-}
-
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - 
- *   7. custom fields for users
- * - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-/* add additional field in user profile add-edit in wordpress start */
-add_action('show_user_profile', 'custom_user_fields');
-add_action('edit_user_profile', 'custom_user_fields');
-add_action("user_new_form", "custom_user_fields");
-function custom_user_fields($user)
-{
-    $lid_vanaf = get_the_author_meta('lid_vanaf', $user->ID);
-    $lid_tm = get_the_author_meta('lid_tm', $user->ID);
-    $stemsoort = get_the_author_meta('stemsoort', $user->ID);
-?>
-    <h3><?php _e("Extra gebruikers info", "blank"); ?></h3>
-    <table class="form-table">
-        <tr>
-            <th>
-                <label for="lid_vanaf"><?php _e("Lidmaatschap vanaf"); ?></label>
-            </th>
-            <td>
-                <input type="date" name="lid_vanaf" id="lid_vanaf" value="<?php echo $lid_vanaf; ?>" />
-            </td>
-        </tr>
-        <tr>
-            <th>
-                <label for="lid_tm"><?php _e("Lidmaatschap t/m"); ?></label>
-            </th>
-            <td>
-                <input type="date" name="lid_tm" id="lid_vanaf" value="<?php echo $lid_tm; ?>" />
-            </td>
-        </tr>
-        <tr>
-            <th>
-                <label for="stemsoort"><?php _e("stemsoort"); ?></label>
-            </th>
-            <td>
-                <select name="stemsoort" id="stemsoort" style="width:180px">
-                    <option value="">-Keuze stemsoort-</option>
-                    <option value="Sopraan" <?php selected('Sopraan', get_the_author_meta('stemsoort', $user->ID)); ?>>Sopraan</option>
-                    <option value="Alt" <?php selected('Alt', get_the_author_meta('stemsoort', $user->ID)); ?>>Alt</option>
-                    <option value="Tenor" <?php selected('Tenor', get_the_author_meta('stemsoort', $user->ID)); ?>>Tenor</option>
-                    <option value="Bas" <?php selected('Bas', get_the_author_meta('stemsoort', $user->ID)); ?>>Bas</option>
-                </select>
-            </td>
-        </tr>
-
-    </table>
-<?php
-}
-
-add_action('personal_options_update', 'save_custom_user_fields');
-add_action('edit_user_profile_update', 'save_custom_user_fields');
-add_action('user_register', 'save_custom_user_fields');
-
-function save_custom_user_fields($user_id)
-{
-    if (!current_user_can('edit_user', $user_id)) {
-        return false;
-    }
-    update_user_meta($user_id, 'lid_vanaf', $_POST['lid_vanaf']);
-    update_user_meta($user_id, 'lid_tm', $_POST['lid_tm']);
-    update_user_meta($user_id, 'stemsoort', $_POST['stemsoort']);
-}
-/* add additional field in user profile add-edit in wordpress End */
-
 
 /* - - - - - - - - - - - - - - - - - - - 
  * 8. Custom behaviour for excerpt
